@@ -4,6 +4,9 @@ namespace App\Providers;
 
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -21,5 +24,18 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Vite::prefetch(concurrency: 3);
+        RateLimiter::for('public-chatbot', function (Request $request) {
+    return [
+        Limit::perMinute(120)->by(
+            'ip:'.$request->ip()
+        ),
+
+        Limit::perMinute(60)->by(
+            'chatbot:'.$request->route('publicId')
+            .':'.$request->ip()
+        ),
+    ];
+});
     }
+
 }

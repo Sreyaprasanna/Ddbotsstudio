@@ -32,6 +32,7 @@ const WORKSPACE_MODULES = [
             'M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z',
     },
     {
+        key: 'customization',
         title: 'Customization',
         description:
             'Tailor widget colors, welcome prompts, and brand personality.',
@@ -41,6 +42,7 @@ const WORKSPACE_MODULES = [
             'M4.098 19.902a3.75 3.75 0 005.304 0l6.401-6.402M6.75 21A3.75 3.75 0 013 17.25V4.125C3 3.504 3.504 3 4.125 3h5.25c.621 0 1.125.504 1.125 1.125v4.072M6.75 21a3.75 3.75 0 003.75-3.75V8.197M6.75 21h13.125c.621 0 1.125-.504 1.125-1.125v-5.25c0-.621-.504-1.125-1.125-1.125h-4.072M10.5 8.197l2.88-2.88c.438-.439 1.15-.439 1.59 0l3.712 3.713c.44.44.44 1.152 0 1.59l-2.879 2.88M6.75 17.25h.008v.008H6.75v-.008z',
     },
     {
+        key: 'preview',
         title: 'Chatbot Preview',
         description:
             'Test live conversations and menu flows before going live.',
@@ -50,6 +52,7 @@ const WORKSPACE_MODULES = [
             'M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z',
     },
     {
+        key: 'integration',
         title: 'Website Integration',
         description:
             'Copy your embed snippet and configure allowed website domains.',
@@ -75,7 +78,12 @@ const ROLE_SUMMARIES = {
     member: 'Member access to view workspace and preview modules',
 };
 
-export default function Show({ company, role, permissions = {} }) {
+export default function Show({
+    company,
+    hasChatbot = false,
+    role,
+    permissions = {},
+}) {
     const safeWebsite = getSafeHttpUrl(company.website);
     const createdLabel = formatCreatedDate(company.created_at);
     const statusClass =
@@ -334,21 +342,55 @@ export default function Show({ company, role, permissions = {} }) {
                                         'companies.faqs.index',
                                         company.id,
                                     ),
+                                    customization: hasChatbot
+                                        ? route(
+                                              'companies.chatbots.edit',
+                                              company.id,
+                                          )
+                                        : route(
+                                              'companies.chatbots.create',
+                                              company.id,
+                                          ),
+                                    preview: route(
+                                        'companies.chatbot.preview.index',
+                                        company.id,
+                                    ),
+                                    integration: hasChatbot
+                                        ? route(
+                                              'companies.chatbots.integration',
+                                              company.id,
+                                          )
+                                        : route(
+                                              'companies.chatbots.create',
+                                              company.id,
+                                          ),
                                 };
                                 const moduleActionLabelMap = {
                                     chatbot: 'Open Chatbot',
                                     faqs: 'Manage FAQs',
+                                    customization: hasChatbot
+                                        ? 'Customize Chatbot'
+                                        : 'Create Chatbot',
+                                    preview: 'Open Preview',
+                                    integration: hasChatbot
+                                        ? 'Get Embed Code'
+                                        : 'Create Chatbot',
                                 };
-                                const href = module.key
-                                    ? (moduleHrefMap[module.key] ?? null)
-                                    : null;
+                                const href =
+                                    !restricted && module.key
+                                        ? (moduleHrefMap[module.key] ?? null)
+                                        : null;
                                 const actionLabel = module.key
                                     ? (moduleActionLabelMap[module.key] ??
                                       'Open')
                                     : null;
 
                                 const badgeLabel = href
-                                    ? 'Open'
+                                    ? (module.key === 'customization' ||
+                                          module.key === 'integration') &&
+                                      !hasChatbot
+                                        ? 'Setup'
+                                        : 'Open'
                                     : restricted
                                       ? 'Admin / Owner'
                                       : 'Coming Soon';

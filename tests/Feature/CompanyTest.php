@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Company;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -199,8 +200,32 @@ class CompanyTest extends TestCase
             ->component('Companies/Show')
             ->where('company.id', $company->id)
             ->where('company.name', 'Workspace Corp')
+            ->where('hasChatbot', false)
             ->where('role', $role)
             ->where('permissions', $expectedPermissions)
+        );
+    }
+
+    public function test_company_workspace_reports_has_chatbot_when_chatbot_exists(): void
+    {
+        $owner = User::factory()->create();
+        $company = $this->createCompanyForUser($owner, 'Bot Ready Corp', 'owner', 'active');
+
+        $company->chatbot()->create([
+            'public_id' => (string) Str::uuid(),
+            'name' => 'Ready Bot',
+            'welcome_message' => 'Hello!',
+            'fallback_message' => 'Fallback',
+            'primary_color' => '#4F46E5',
+            'status' => 'draft',
+        ]);
+
+        $response = $this->actingAs($owner)->get(route('companies.show', $company));
+
+        $response->assertOk();
+        $response->assertInertia(fn (Assert $page) => $page
+            ->component('Companies/Show')
+            ->where('hasChatbot', true)
         );
     }
 
@@ -229,6 +254,43 @@ class CompanyTest extends TestCase
         $this->actingAs($owner)
             ->get(route('companies.show', $inactiveCompany))
             ->assertForbidden();
+    }
+
+    public function test_authenticated_pages_share_only_active_user_workspaces(): void
+    {
+        $user = User::factory()->create();
+        $otherUser = User::factory()->create();
+
+        $zetaCompany = $this->createCompanyForUser($user, 'Zeta Robotics', 'owner', 'active');
+        $alphaCompany = $this->createCompanyForUser($user, 'Alpha Systems', 'admin', 'active');
+        $alphaCompany->chatbot()->create([
+            'public_id' => (string) Str::uuid(),
+            'name' => 'Alpha Helper',
+            'welcome_message' => 'Hello!',
+            'fallback_message' => 'Fallback',
+            'primary_color' => '#4F46E5',
+            'status' => 'published',
+        ]);
+
+        $this->createCompanyForUser($user, 'Paused Membership Corp', 'owner', 'inactive');
+        $this->createCompanyForUser($user, 'Archived Workspace Corp', 'owner', 'active', 'inactive');
+        $this->createCompanyForUser($otherUser, 'External Corp', 'owner', 'active');
+
+        $response = $this->actingAs($user)->get(route('dashboard'));
+
+        $response->assertOk();
+        $response->assertInertia(fn (Assert $page) => $page
+            ->component('Dashboard')
+            ->has('workspaces', 2)
+            ->where('workspaces.0.id', $alphaCompany->id)
+            ->where('workspaces.0.name', 'Alpha Systems')
+            ->where('workspaces.0.role', 'admin')
+            ->where('workspaces.0.has_chatbot', true)
+            ->where('workspaces.1.id', $zetaCompany->id)
+            ->where('workspaces.1.name', 'Zeta Robotics')
+            ->where('workspaces.1.role', 'owner')
+            ->where('workspaces.1.has_chatbot', false)
+        );
     }
 
     private function createCompanyForUser(
