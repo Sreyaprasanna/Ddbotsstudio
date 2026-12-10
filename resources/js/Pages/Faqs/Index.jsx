@@ -900,6 +900,16 @@ export default function Index({
                             Chatbot Overview
                         </Link>
 
+                        <Link
+                            href={route(
+                                'companies.chatbot.preview.index',
+                                company.id,
+                            )}
+                            className="inline-flex items-center gap-1.5 rounded-md border border-indigo-200 bg-indigo-50 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-indigo-700 shadow-sm transition duration-150 ease-in-out hover:bg-indigo-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+                        >
+                            Live Preview
+                        </Link>
+
                         {canManage && (
                             <PrimaryButton
                                 type="button"

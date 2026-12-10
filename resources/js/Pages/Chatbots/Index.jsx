@@ -1,4 +1,5 @@
 import ChatbotPreviewCard from '@/Components/ChatbotPreviewCard';
+import ChatbotPublishActions from '@/Components/ChatbotPublishActions';
 import FlashBanner from '@/Components/FlashBanner';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { CHATBOT_STATUS_CLASSES, getSafeHexColor } from '@/lib/chatbot';
@@ -88,12 +89,51 @@ export default function Index({ company, chatbot = null, canManage = false }) {
                         </Link>
 
                         {chatbot && (
-                            <Link
-                                href={route('companies.faqs.index', company.id)}
-                                className="inline-flex items-center gap-1.5 rounded-md border border-transparent bg-gray-800 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-white transition duration-150 ease-in-out hover:bg-gray-700 focus:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 active:bg-gray-900"
-                            >
-                                Manage FAQs
-                            </Link>
+                            <>
+                                {canManage && (
+                                    <>
+                                        <Link
+                                            href={route(
+                                                'companies.chatbots.edit',
+                                                company.id,
+                                            )}
+                                            className="inline-flex items-center gap-1.5 rounded-md border border-gray-300 bg-white px-4 py-2 text-xs font-semibold uppercase tracking-widest text-gray-700 shadow-sm transition duration-150 ease-in-out hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+                                        >
+                                            Edit Chatbot
+                                        </Link>
+
+                                        <Link
+                                            href={route(
+                                                'companies.chatbots.integration',
+                                                company.id,
+                                            )}
+                                            className="inline-flex items-center gap-1.5 rounded-md border border-amber-200 bg-amber-50 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-amber-800 shadow-sm transition duration-150 ease-in-out hover:bg-amber-100 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
+                                        >
+                                            Embed Code
+                                        </Link>
+                                    </>
+                                )}
+
+                                <Link
+                                    href={route(
+                                        'companies.chatbot.preview.index',
+                                        company.id,
+                                    )}
+                                    className="inline-flex items-center gap-1.5 rounded-md border border-indigo-200 bg-indigo-50 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-indigo-700 shadow-sm transition duration-150 ease-in-out hover:bg-indigo-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+                                >
+                                    Live Preview
+                                </Link>
+
+                                <Link
+                                    href={route(
+                                        'companies.faqs.index',
+                                        company.id,
+                                    )}
+                                    className="inline-flex items-center gap-1.5 rounded-md border border-transparent bg-gray-800 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-white transition duration-150 ease-in-out hover:bg-gray-700 focus:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 active:bg-gray-900"
+                                >
+                                    Manage FAQs
+                                </Link>
+                            </>
                         )}
 
                         {!chatbot && canManage && (
@@ -230,6 +270,26 @@ export default function Index({ company, chatbot = null, canManage = false }) {
                                                     </p>
                                                 </div>
                                             </div>
+
+                                            {canManage && (
+                                                <div className="flex flex-wrap items-start gap-2.5">
+                                                    <Link
+                                                        href={route(
+                                                            'companies.chatbots.edit',
+                                                            company.id,
+                                                        )}
+                                                        className="inline-flex items-center rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 shadow-sm transition hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+                                                    >
+                                                        Edit Settings
+                                                    </Link>
+
+                                                    <ChatbotPublishActions
+                                                        company={company}
+                                                        chatbot={chatbot}
+                                                        canManage={canManage}
+                                                    />
+                                                </div>
+                                            )}
                                         </div>
 
                                         <dl className="mt-6 grid gap-4 border-t border-gray-100 pt-6 sm:grid-cols-2">
@@ -305,18 +365,30 @@ export default function Index({ company, chatbot = null, canManage = false }) {
                                                 Configuration &amp; Publishing
                                             </h3>
                                             <p className="mt-1 text-sm text-gray-500">
-                                                {canManage
-                                                    ? 'Your chatbot is saved and ready for FAQ flows, appearance editing, and website embed options as those modules are enabled.'
-                                                    : 'You have read-only access to this chatbot. Contact a company owner or admin for configuration updates.'}
+                                                {!canManage
+                                                    ? 'You have read-only access to this chatbot. Contact a company owner or admin for configuration updates.'
+                                                    : chatbot.status ===
+                                                        'published'
+                                                      ? 'Your chatbot is published and live. You can unpublish it anytime or manage its FAQ flows and settings.'
+                                                      : 'Your chatbot is not published yet. Add at least one active root FAQ and publish when you are ready.'}
                                             </p>
                                         </div>
 
-                                        <div className="flex items-center gap-3">
+                                        <div className="flex flex-wrap items-center gap-3">
                                             <span className="inline-flex items-center rounded-md bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-600">
                                                 {canManage
                                                     ? 'Manager Access'
                                                     : 'Read Only'}
                                             </span>
+                                            <Link
+                                                href={route(
+                                                    'companies.chatbot.preview.index',
+                                                    company.id,
+                                                )}
+                                                className="text-xs font-semibold text-emerald-700 transition hover:text-emerald-900 hover:underline"
+                                            >
+                                                Live Preview →
+                                            </Link>
                                             <Link
                                                 href={route(
                                                     'companies.faqs.index',
@@ -326,6 +398,17 @@ export default function Index({ company, chatbot = null, canManage = false }) {
                                             >
                                                 Open FAQs →
                                             </Link>
+                                            {canManage && (
+                                                <Link
+                                                    href={route(
+                                                        'companies.chatbots.integration',
+                                                        company.id,
+                                                    )}
+                                                    className="text-xs font-semibold text-amber-700 transition hover:text-amber-900 hover:underline"
+                                                >
+                                                    Website Integration →
+                                                </Link>
+                                            )}
                                         </div>
                                     </div>
                                 </section>

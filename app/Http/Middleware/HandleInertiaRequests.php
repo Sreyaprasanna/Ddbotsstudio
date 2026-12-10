@@ -34,6 +34,23 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
             ],
+            'workspaces' => fn (): array => $request->user()
+                ? $request->user()
+                    ->companies()
+                    ->wherePivot('status', 'active')
+                    ->where('companies.status', 'active')
+                    ->select(['companies.id', 'companies.name'])
+                    ->withExists('chatbot')
+                    ->orderBy('companies.name')
+                    ->get()
+                    ->map(fn ($company): array => [
+                        'id' => $company->id,
+                        'name' => $company->name,
+                        'role' => $company->pivot->role,
+                        'has_chatbot' => (bool) $company->chatbot_exists,
+                    ])
+                    ->all()
+                : [],
             'flash' => [
                 'success' => fn (): ?string => $request->session()->get('success'),
                 'error' => fn (): ?string => $request->session()->get('error'),

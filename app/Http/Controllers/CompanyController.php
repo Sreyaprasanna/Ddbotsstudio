@@ -86,6 +86,8 @@ class CompanyController extends Controller
         return Inertia::render('Companies/Show', [
             'company' => $company,
 
+            'hasChatbot' => $company->chatbot()->exists(),
+
             'role' => $membership->pivot->role,
 
             'permissions' => [
