@@ -1,3 +1,39 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        html {
+            scroll-behavior: auto;
+        }
+    }
+}
+
+@layer utilities {
+    .bg-hatch-lilac {
+        background-color: #e9d5ff;
+        background-image: repeating-linear-gradient(
+            -45deg,
+            rgba(168, 85, 247, 0.16) 0px,
+            rgba(168, 85, 247, 0.16) 3px,
+            transparent 3px,
+            transparent 6px
+        );
+    }
+
+    .bg-hatch-coral {
+        background-color: #fed7aa;
+        background-image: repeating-linear-gradient(
+            -45deg,
+            rgba(249, 115, 22, 0.14) 0px,
+            rgba(249, 115, 22, 0.14) 3px,
+            transparent 3px,
+            transparent 6px
+        );
+    }
+}

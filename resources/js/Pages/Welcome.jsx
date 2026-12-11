@@ -1,368 +1,583 @@
+import LandingHeroShowcase from '@/Components/LandingHeroShowcase';
+import LandingNavbar from '@/Components/LandingNavbar';
 import { Head, Link } from '@inertiajs/react';
+import { useState } from 'react';
 
-export default function Welcome({ auth, laravelVersion, phpVersion }) {
-    const handleImageError = () => {
-        document
-            .getElementById('screenshot-container')
-            ?.classList.add('!hidden');
-        document.getElementById('docs-card')?.classList.add('!row-span-1');
-        document
-            .getElementById('docs-card-content')
-            ?.classList.add('!flex-row');
-        document.getElementById('background')?.classList.add('!hidden');
+const METRICS = [
+    {
+        value: '10 Levels',
+        label: 'Max FAQ Tree Depth',
+        accent: 'text-violet-700',
+    },
+    {
+        value: '3 Node Types',
+        label: 'Menu, Answer & Hybrid',
+        accent: 'text-[#326D4C]',
+    },
+    {
+        value: '2 Embed Modes',
+        label: 'Floating Script or Iframe',
+        accent: 'text-zinc-900',
+    },
+    {
+        value: '120 req/min',
+        label: 'Rate-Limited Public API',
+        accent: 'text-orange-700',
+    },
+];
+
+const WORKFLOW_STEPS = [
+    {
+        step: '01',
+        title: 'Create your company workspace',
+        description:
+            'Organize chatbots under multi-tenant workspaces with Owner, Admin, and Member access controls enforced on every route.',
+        badgeClass: 'bg-violet-100 text-violet-800 ring-violet-300/60',
+    },
+    {
+        step: '02',
+        title: 'Build nested FAQ decision trees',
+        description:
+            'Combine Menu folders, direct Answers, and Hybrid nodes up to 10 levels deep—with sort ordering and draft visibility toggles.',
+        badgeClass: 'bg-emerald-100 text-[#28593E] ring-emerald-300/60',
+    },
+    {
+        step: '03',
+        title: 'Preview live & embed anywhere',
+        description:
+            'Test Desktop, Mobile, and Floating modes against the real runtime inspector, publish safely, and drop in one HTML snippet.',
+        badgeClass: 'bg-orange-100 text-orange-900 ring-orange-300/60',
+    },
+];
+
+const FEATURES = [
+    {
+        title: 'Role-Based Multi-Tenancy',
+        description:
+            'Switch between active companies cleanly. Owners and Admins manage bots and FAQs while Members retain read-only preview access.',
+        iconBg: 'bg-violet-50 text-violet-700 ring-violet-200/80',
+        iconPath:
+            'M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21',
+    },
+    {
+        title: 'Brand Color & Messaging',
+        description:
+            'Configure each assistant’s display name, hex brand color, welcome greeting, and fallback reply with instant live widget previews.',
+        iconBg: 'bg-emerald-50 text-[#326D4C] ring-emerald-200/80',
+        iconPath:
+            'M4.098 19.902a3.75 3.75 0 005.304 0l6.401-6.402M6.75 21A3.75 3.75 0 013 17.25V4.125C3 3.504 3.504 3 4.125 3h5.25c.621 0 1.125.504 1.125 1.125v4.072M6.75 21a3.75 3.75 0 003.75-3.75V8.197M6.75 21h13.125c.621 0 1.125-.504 1.125-1.125v-5.25c0-.621-.504-1.125-1.125-1.125h-4.072M10.5 8.197l2.88-2.88c.438-.439 1.15-.439 1.59 0l3.712 3.713c.44.44.44 1.152 0 1.59l-2.879 2.88M6.75 17.25h.008v.008H6.75v-.008z',
+    },
+    {
+        title: 'Active Branch Validation',
+        description:
+            'Hiding an inactive parent node automatically blocks its child branch from both authenticated previews and public widget responses.',
+        iconBg: 'bg-orange-50 text-orange-700 ring-orange-200/80',
+        iconPath:
+            'M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z',
+    },
+    {
+        title: 'Interactive Stage & Inspector',
+        description:
+            'Test every conversation branch in Website Stage, Mobile Frame, or Floating mode while inspecting live JSON payloads.',
+        iconBg: 'bg-indigo-50 text-indigo-700 ring-indigo-200/80',
+        iconPath:
+            'M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z',
+    },
+    {
+        title: 'Publish & Draft Safety',
+        description:
+            'New bots start in draft mode and cannot publish without at least one active root FAQ—keeping incomplete flows off your live site.',
+        iconBg: 'bg-amber-50 text-amber-800 ring-amber-200/80',
+        iconPath:
+            'M15.59 14.37a6 6 0 01-5.84 7.38v-4.8m5.84-2.58a14.98 14.98 0 006.16-12.12A14.98 14.98 0 009.631 8.41m5.96 5.96a14.926 14.926 0 01-5.841 2.58m-.119-8.54a6 6 0 00-7.381 5.84h4.8m2.581-5.84a14.927 14.927 0 00-2.58 5.84m2.699 2.7c-.103.021-.207.041-.311.06a15.09 15.09 0 01-2.448-2.448 14.9 14.9 0 01.06-.312m-2.24 2.39a4.493 4.493 0 00-1.757 4.306 4.493 4.493 0 004.306-1.758M16.5 9a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z',
+    },
+    {
+        title: 'Stateless Public Runtime',
+        description:
+            'The standalone widget bundle serves zero-cookie public sessions with Cache-Control: no-store and per-bot rate limiting.',
+        iconBg: 'bg-zinc-100 text-zinc-800 ring-zinc-300/80',
+        iconPath:
+            'M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5',
+    },
+];
+
+const EMBED_HIGHLIGHTS = [
+    'Dedicated public UUID endpoint isolated from internal IDs',
+    'Unpublish anytime to immediately disable external embeds',
+    'No-store cache headers keep FAQ updates live instantly',
+];
+
+function ChevronRightIcon({ className = 'h-4 w-4' }) {
+    return (
+        <svg
+            className={className}
+            fill="none"
+            viewBox="0 0 24 24"
+            strokeWidth="2.25"
+            stroke="currentColor"
+            aria-hidden="true"
+        >
+            <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M8.25 4.5l7.5 7.5-7.5 7.5"
+            />
+        </svg>
+    );
+}
+
+const FLOATING_SNIPPET = `<script>
+(function () {
+  var open = false;
+  var box = document.createElement('div');
+  box.style.cssText = 'position:fixed;bottom:88px;right:24px;z-index:9999;display:none;width:380px;height:540px;border-radius:16px;overflow:hidden;box-shadow:0 16px 40px rgba(15,23,42,0.22);';
+  box.innerHTML = '<iframe src="https://studio.example.com/widget/8f3a-4c1e" title="Acme Support Bot" style="border:0;width:100%;height:100%;" loading="lazy"></iframe>';
+  var btn = document.createElement('button');
+  btn.textContent = 'Chat';
+  btn.style.cssText = 'position:fixed;bottom:24px;right:24px;z-index:9999;width:56px;height:56px;border-radius:9999px;border:0;background:#4F46E5;color:#fff;cursor:pointer;';
+  btn.onclick = function () { open = !open; box.style.display = open ? 'block' : 'none'; };
+  document.body.appendChild(box);
+  document.body.appendChild(btn);
+})();
+</script>`;
+
+const IFRAME_SNIPPET = `<iframe
+  src="https://studio.example.com/widget/8f3a-4c1e"
+  title="Acme Support Bot"
+  style="border: 0; width: 380px; height: 560px; max-width: 100%; border-radius: 16px;"
+  loading="lazy"
+></iframe>`;
+
+export default function Welcome({ auth, canLogin, canRegister }) {
+    const [embedTab, setEmbedTab] = useState('floating');
+    const [copiedSnippet, setCopiedSnippet] = useState(false);
+
+    const user = auth?.user ?? null;
+    const activeSnippet =
+        embedTab === 'floating' ? FLOATING_SNIPPET : IFRAME_SNIPPET;
+
+    const handleCopySnippet = async () => {
+        if (!navigator.clipboard?.writeText) {
+            return;
+        }
+
+        try {
+            await navigator.clipboard.writeText(activeSnippet);
+            setCopiedSnippet(true);
+            setTimeout(() => setCopiedSnippet(false), 2000);
+        } catch {
+            setCopiedSnippet(false);
+        }
     };
 
     return (
         <>
-            <Head title="Welcome" />
-            <div className="bg-gray-50 text-black/50 dark:bg-black dark:text-white/50">
-                <img
-                    id="background"
-                    className="absolute -left-20 top-0 max-w-[877px]"
-                    src="https://laravel.com/assets/img/welcome/background.svg"
+            <Head title="DDBots Studio — Guided FAQ Chatbot Builder" />
+
+            <div className="min-h-screen bg-studio-canvas text-zinc-900 antialiased selection:bg-studio-lilac/40 selection:text-zinc-950">
+                <LandingNavbar
+                    auth={auth}
+                    canLogin={canLogin}
+                    canRegister={canRegister}
                 />
-                <div className="relative flex min-h-screen flex-col items-center justify-center selection:bg-[#FF2D20] selection:text-white">
-                    <div className="relative w-full max-w-2xl px-6 lg:max-w-7xl">
-                        <header className="grid grid-cols-2 items-center gap-2 py-10 lg:grid-cols-3">
-                            <div className="flex lg:col-start-2 lg:justify-center">
-                                <svg
-                                    className="h-12 w-auto text-white lg:h-16 lg:text-[#FF2D20]"
-                                    viewBox="0 0 62 65"
-                                    fill="none"
-                                    xmlns="http://www.w3.org/2000/svg"
-                                >
-                                    <path
-                                        d="M61.8548 14.6253C61.8778 14.7102 61.8895 14.7978 61.8897 14.8858V28.5615C61.8898 28.737 61.8434 28.9095 61.7554 29.0614C61.6675 29.2132 61.5409 29.3392 61.3887 29.4265L49.9104 36.0351V49.1337C49.9104 49.4902 49.7209 49.8192 49.4118 49.9987L25.4519 63.7916C25.3971 63.8227 25.3372 63.8427 25.2774 63.8639C25.255 63.8714 25.2338 63.8851 25.2101 63.8913C25.0426 63.9354 24.8666 63.9354 24.6991 63.8913C24.6716 63.8838 24.6467 63.8689 24.6205 63.8589C24.5657 63.8389 24.5084 63.8215 24.456 63.7916L0.501061 49.9987C0.348882 49.9113 0.222437 49.7853 0.134469 49.6334C0.0465019 49.4816 0.000120578 49.3092 0 49.1337L0 8.10652C0 8.01678 0.0124642 7.92953 0.0348998 7.84477C0.0423783 7.8161 0.0598282 7.78993 0.0697995 7.76126C0.0884958 7.70891 0.105946 7.65531 0.133367 7.6067C0.152063 7.5743 0.179485 7.54812 0.20192 7.51821C0.230588 7.47832 0.256763 7.43719 0.290416 7.40229C0.319084 7.37362 0.356476 7.35243 0.388883 7.32751C0.425029 7.29759 0.457436 7.26518 0.498568 7.2415L12.4779 0.345059C12.6296 0.257786 12.8015 0.211853 12.9765 0.211853C13.1515 0.211853 13.3234 0.257786 13.475 0.345059L25.4531 7.2415H25.4556C25.4955 7.26643 25.5292 7.29759 25.5653 7.32626C25.5977 7.35119 25.6339 7.37362 25.6625 7.40104C25.6974 7.43719 25.7224 7.47832 25.7523 7.51821C25.7735 7.54812 25.8021 7.5743 25.8196 7.6067C25.8483 7.65656 25.8645 7.70891 25.8844 7.76126C25.8944 7.78993 25.9118 7.8161 25.9193 7.84602C25.9423 7.93096 25.954 8.01853 25.9542 8.10652V33.7317L35.9355 27.9844V14.8846C35.9355 14.7973 35.948 14.7088 35.9704 14.6253C35.9792 14.5954 35.9954 14.5692 36.0053 14.5405C36.0253 14.4882 36.0427 14.4346 36.0702 14.386C36.0888 14.3536 36.1163 14.3274 36.1375 14.2975C36.1674 14.2576 36.1923 14.2165 36.2272 14.1816C36.2559 14.1529 36.292 14.1317 36.3244 14.1068C36.3618 14.0769 36.3942 14.0445 36.4341 14.0208L48.4147 7.12434C48.5663 7.03694 48.7383 6.99094 48.9133 6.99094C49.0883 6.99094 49.2602 7.03694 49.4118 7.12434L61.3899 14.0208C61.4323 14.0457 61.4647 14.0769 61.5021 14.1055C61.5333 14.1305 61.5694 14.1529 61.5981 14.1803C61.633 14.2165 61.6579 14.2576 61.6878 14.2975C61.7103 14.3274 61.7377 14.3536 61.7551 14.386C61.7838 14.4346 61.8 14.4882 61.8199 14.5405C61.8312 14.5692 61.8474 14.5954 61.8548 14.6253ZM59.893 27.9844V16.6121L55.7013 19.0252L49.9104 22.3593V33.7317L59.8942 27.9844H59.893ZM47.9149 48.5566V37.1768L42.2187 40.4299L25.953 49.7133V61.2003L47.9149 48.5566ZM1.99677 9.83281V48.5566L23.9562 61.199V49.7145L12.4841 43.2219L12.4804 43.2194L12.4754 43.2169C12.4368 43.1945 12.4044 43.1621 12.3682 43.1347C12.3371 43.1097 12.3009 43.0898 12.2735 43.0624L12.271 43.0586C12.2386 43.0275 12.2162 42.9888 12.1887 42.9539C12.1638 42.9203 12.1339 42.8916 12.114 42.8567L12.1127 42.853C12.0903 42.8156 12.0766 42.7707 12.0604 42.7283C12.0442 42.6909 12.023 42.656 12.013 42.6161C12.0005 42.5688 11.998 42.5177 11.9931 42.4691C11.9881 42.4317 11.9781 42.3943 11.9781 42.3569V15.5801L6.18848 12.2446L1.99677 9.83281ZM12.9777 2.36177L2.99764 8.10652L12.9752 13.8513L22.9541 8.10527L12.9752 2.36177H12.9777ZM18.1678 38.2138L23.9574 34.8809V9.83281L19.7657 12.2459L13.9749 15.5801V40.6281L18.1678 38.2138ZM48.9133 9.14105L38.9344 14.8858L48.9133 20.6305L58.8909 14.8846L48.9133 9.14105ZM47.9149 22.3593L42.124 19.0252L37.9323 16.6121V27.9844L43.7219 31.3174L47.9149 33.7317V22.3593ZM24.9533 47.987L39.59 39.631L46.9065 35.4555L36.9352 29.7145L25.4544 36.3242L14.9907 42.3482L24.9533 47.987Z"
-                                        fill="currentColor"
-                                    />
-                                </svg>
+
+                <main>
+                    {/* Hero Section */}
+                    <section className="relative overflow-hidden pb-16 pt-14 sm:pb-24 sm:pt-20">
+                        <div className="mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
+                            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-zinc-200/90 bg-white px-3.5 py-1.5 text-xs font-semibold text-zinc-700 shadow-sm">
+                                <span className="h-2 w-2 rounded-full bg-[#326D4C]" />
+                                <span>
+                                    Multi-Tenant FAQ Chatbot Studio &amp; Embed
+                                    Widget
+                                </span>
                             </div>
-                            <nav className="-mx-3 flex flex-1 justify-end gap-2">
-                                {auth.user ? (
-                                    <>
-                                        <Link
-                                            href={route('companies.index')}
-                                            className="rounded-md px-3 py-2 text-black ring-1 ring-transparent transition hover:text-black/70 focus:outline-none focus-visible:ring-[#FF2D20] dark:text-white dark:hover:text-white/80 dark:focus-visible:ring-white"
-                                        >
-                                            Companies
-                                        </Link>
-                                        <Link
-                                            href={route('dashboard')}
-                                            className="rounded-md px-3 py-2 text-black ring-1 ring-transparent transition hover:text-black/70 focus:outline-none focus-visible:ring-[#FF2D20] dark:text-white dark:hover:text-white/80 dark:focus-visible:ring-white"
-                                        >
-                                            Dashboard
-                                        </Link>
-                                    </>
+
+                            <h1 className="font-display text-4xl font-extrabold tracking-[-0.025em] text-zinc-950 sm:text-5xl lg:text-[3.5rem] lg:leading-[1.08]">
+                                Amplify Your Customer
+                                <br className="hidden sm:inline" /> Self-Service
+                                Experience
+                            </h1>
+
+                            <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-zinc-600 sm:text-lg">
+                                DDBots Studio lets your team build guided FAQ
+                                flows, preview every branch live, and embed a
+                                branded chat widget in minutes.
+                            </p>
+
+                            {/* Hero Dual CTAs */}
+                            <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
+                                {user ? (
+                                    <Link
+                                        href={route('companies.index')}
+                                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-studio-lilac px-6 py-3 text-sm font-semibold text-zinc-950 shadow-sm transition-colors duration-150 hover:bg-studio-lilac-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-600 focus-visible:ring-offset-2"
+                                    >
+                                        <span>Open Workspaces</span>
+                                        <ChevronRightIcon />
+                                    </Link>
                                 ) : (
-                                    <>
-                                        <Link
-                                            href={route('login')}
-                                            className="rounded-md px-3 py-2 text-black ring-1 ring-transparent transition hover:text-black/70 focus:outline-none focus-visible:ring-[#FF2D20] dark:text-white dark:hover:text-white/80 dark:focus-visible:ring-white"
-                                        >
-                                            Log in
-                                        </Link>
+                                    canRegister && (
                                         <Link
                                             href={route('register')}
-                                            className="rounded-md px-3 py-2 text-black ring-1 ring-transparent transition hover:text-black/70 focus:outline-none focus-visible:ring-[#FF2D20] dark:text-white dark:hover:text-white/80 dark:focus-visible:ring-white"
+                                            className="inline-flex items-center justify-center gap-2 rounded-xl bg-studio-lilac px-6 py-3 text-sm font-semibold text-zinc-950 shadow-sm transition-colors duration-150 hover:bg-studio-lilac-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-600 focus-visible:ring-offset-2"
                                         >
-                                            Register
+                                            <span>Create Free Bot</span>
+                                            <ChevronRightIcon />
                                         </Link>
-                                    </>
+                                    )
                                 )}
-                            </nav>
-                        </header>
 
-                        <main className="mt-6">
-                            <div className="grid gap-6 lg:grid-cols-2 lg:gap-8">
                                 <a
-                                    href="https://laravel.com/docs"
-                                    id="docs-card"
-                                    className="flex flex-col items-start gap-6 overflow-hidden rounded-lg bg-white p-6 shadow-[0px_14px_34px_0px_rgba(0,0,0,0.08)] ring-1 ring-white/[0.05] transition duration-300 hover:text-black/70 hover:ring-black/20 focus:outline-none focus-visible:ring-[#FF2D20] md:row-span-3 lg:p-10 lg:pb-10 dark:bg-zinc-900 dark:ring-zinc-800 dark:hover:text-white/70 dark:hover:ring-zinc-700 dark:focus-visible:ring-[#FF2D20]"
+                                    href="#demo"
+                                    className="inline-flex items-center justify-center rounded-xl border border-zinc-900/85 bg-white px-6 py-3 text-sm font-semibold text-zinc-900 shadow-sm transition-colors duration-150 hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2"
                                 >
-                                    <div
-                                        id="screenshot-container"
-                                        className="relative flex w-full flex-1 items-stretch"
+                                    Try Live Flow Demo
+                                </a>
+                            </div>
+                        </div>
+
+                        {/* Interactive Product Showcase & Floating Metric Cards */}
+                        <LandingHeroShowcase />
+                    </section>
+
+                    {/* Capabilities Metric Strip */}
+                    <section className="border-y border-zinc-200/70 bg-white">
+                        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-4 py-8 sm:px-6 lg:grid-cols-4 lg:px-8">
+                            {METRICS.map((item) => (
+                                <div key={item.label} className="text-center">
+                                    <p
+                                        className={`font-display text-2xl font-extrabold tracking-tight sm:text-3xl ${item.accent}`}
                                     >
-                                        <img
-                                            src="https://laravel.com/assets/img/welcome/docs-light.svg"
-                                            alt="Laravel documentation screenshot"
-                                            className="aspect-video h-full w-full flex-1 rounded-[10px] object-cover object-top drop-shadow-[0px_4px_34px_rgba(0,0,0,0.06)] dark:hidden"
-                                            onError={handleImageError}
-                                        />
-                                        <img
-                                            src="https://laravel.com/assets/img/welcome/docs-dark.svg"
-                                            alt="Laravel documentation screenshot"
-                                            className="hidden aspect-video h-full w-full flex-1 rounded-[10px] object-cover object-top drop-shadow-[0px_4px_34px_rgba(0,0,0,0.25)] dark:block"
-                                        />
-                                        <div className="absolute -bottom-16 -left-16 h-40 w-[calc(100%+8rem)] bg-gradient-to-b from-transparent via-white to-white dark:via-zinc-900 dark:to-zinc-900"></div>
-                                    </div>
+                                        {item.value}
+                                    </p>
+                                    <p className="mt-1 text-xs font-medium text-zinc-600 sm:text-sm">
+                                        {item.label}
+                                    </p>
+                                </div>
+                            ))}
+                        </div>
+                    </section>
 
-                                    <div className="relative flex items-center gap-6 lg:items-end">
+                    {/* 3-Step Workflow Section */}
+                    <section
+                        id="workflow"
+                        className="scroll-mt-20 py-20 sm:py-24"
+                    >
+                        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                            <div className="mx-auto max-w-2xl text-center">
+                                <span className="inline-flex items-center rounded-full bg-violet-100/80 px-3 py-1 text-xs font-semibold text-violet-900">
+                                    Simple Workflow
+                                </span>
+                                <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-zinc-950 sm:text-4xl">
+                                    From workspace setup to live website embed
+                                </h2>
+                                <p className="mt-3 text-base text-zinc-600">
+                                    Structure predictable support answers
+                                    without complex bot scripting or third-party
+                                    bloat.
+                                </p>
+                            </div>
+
+                            <div className="mt-12 grid gap-6 md:grid-cols-3">
+                                {WORKFLOW_STEPS.map((item) => (
+                                    <article
+                                        key={item.step}
+                                        className="flex flex-col justify-between rounded-2xl border border-zinc-200/85 bg-white p-7 shadow-sm transition-shadow duration-200 hover:shadow-md"
+                                    >
+                                        <div>
+                                            <span
+                                                className={`inline-flex items-center rounded-lg px-2.5 py-1 font-mono text-xs font-bold ring-1 ring-inset ${item.badgeClass}`}
+                                            >
+                                                STEP {item.step}
+                                            </span>
+
+                                            <h3 className="mt-5 font-display text-lg font-bold text-zinc-900">
+                                                {item.title}
+                                            </h3>
+                                            <p className="mt-2.5 text-sm leading-relaxed text-zinc-600">
+                                                {item.description}
+                                            </p>
+                                        </div>
+                                    </article>
+                                ))}
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* Core Features Grid */}
+                    <section
+                        id="features"
+                        className="scroll-mt-20 border-t border-zinc-200/70 bg-white py-20 sm:py-24"
+                    >
+                        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                            <div className="mx-auto max-w-2xl text-center">
+                                <span className="inline-flex items-center rounded-full bg-emerald-100/80 px-3 py-1 text-xs font-semibold text-[#28593E]">
+                                    Platform Capabilities
+                                </span>
+                                <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-zinc-950 sm:text-4xl">
+                                    Built for clean team control and reliable
+                                    runtime flows
+                                </h2>
+                                <p className="mt-3 text-base text-zinc-600">
+                                    Every workspace, FAQ branch, and embed URL
+                                    follows strict validation and role
+                                    boundaries.
+                                </p>
+                            </div>
+
+                            <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                                {FEATURES.map((feature) => (
+                                    <article
+                                        key={feature.title}
+                                        className="rounded-2xl border border-zinc-200/85 bg-studio-canvas/55 p-6 transition-colors duration-150 hover:border-zinc-300 hover:bg-white"
+                                    >
                                         <div
-                                            id="docs-card-content"
-                                            className="flex items-start gap-6 lg:flex-col"
+                                            className={`inline-flex h-11 w-11 items-center justify-center rounded-xl ring-1 ring-inset ${feature.iconBg}`}
                                         >
-                                            <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-[#FF2D20]/10 sm:size-16">
-                                                <svg
-                                                    className="size-5 sm:size-6"
-                                                    xmlns="http://www.w3.org/2000/svg"
-                                                    fill="none"
-                                                    viewBox="0 0 24 24"
-                                                >
-                                                    <path
-                                                        fill="#FF2D20"
-                                                        d="M23 4a1 1 0 0 0-1.447-.894L12.224 7.77a.5.5 0 0 1-.448 0L2.447 3.106A1 1 0 0 0 1 4v13.382a1.99 1.99 0 0 0 1.105 1.79l9.448 4.728c.14.065.293.1.447.1.154-.005.306-.04.447-.105l9.453-4.724a1.99 1.99 0 0 0 1.1-1.789V4ZM3 6.023a.25.25 0 0 1 .362-.223l7.5 3.75a.251.251 0 0 1 .138.223v11.2a.25.25 0 0 1-.362.224l-7.5-3.75a.25.25 0 0 1-.138-.22V6.023Zm18 11.2a.25.25 0 0 1-.138.224l-7.5 3.75a.249.249 0 0 1-.329-.099.249.249 0 0 1-.033-.12V9.772a.251.251 0 0 1 .138-.224l7.5-3.75a.25.25 0 0 1 .362.224v11.2Z"
-                                                    />
-                                                    <path
-                                                        fill="#FF2D20"
-                                                        d="m3.55 1.893 8 4.048a1.008 1.008 0 0 0 .9 0l8-4.048a1 1 0 0 0-.9-1.785l-7.322 3.706a.506.506 0 0 1-.452 0L4.454.108a1 1 0 0 0-.9 1.785H3.55Z"
-                                                    />
-                                                </svg>
-                                            </div>
-
-                                            <div className="pt-3 sm:pt-5 lg:pt-0">
-                                                <h2 className="text-xl font-semibold text-black dark:text-white">
-                                                    Documentation
-                                                </h2>
-
-                                                <p className="mt-4 text-sm/relaxed">
-                                                    Laravel has wonderful
-                                                    documentation covering every
-                                                    aspect of the framework.
-                                                    Whether you are a newcomer
-                                                    or have prior experience
-                                                    with Laravel, we recommend
-                                                    reading our documentation
-                                                    from beginning to end.
-                                                </p>
-                                            </div>
+                                            <svg
+                                                className="h-5 w-5"
+                                                fill="none"
+                                                viewBox="0 0 24 24"
+                                                strokeWidth="1.75"
+                                                stroke="currentColor"
+                                                aria-hidden="true"
+                                            >
+                                                <path
+                                                    strokeLinecap="round"
+                                                    strokeLinejoin="round"
+                                                    d={feature.iconPath}
+                                                />
+                                            </svg>
                                         </div>
 
-                                        <svg
-                                            className="size-6 shrink-0 stroke-[#FF2D20]"
-                                            xmlns="http://www.w3.org/2000/svg"
-                                            fill="none"
-                                            viewBox="0 0 24 24"
-                                            strokeWidth="1.5"
-                                        >
-                                            <path
-                                                strokeLinecap="round"
-                                                strokeLinejoin="round"
-                                                d="M4.5 12h15m0 0l-6.75-6.75M19.5 12l-6.75 6.75"
-                                            />
-                                        </svg>
-                                    </div>
-                                </a>
-
-                                <a
-                                    href="https://laracasts.com"
-                                    className="flex items-start gap-4 rounded-lg bg-white p-6 shadow-[0px_14px_34px_0px_rgba(0,0,0,0.08)] ring-1 ring-white/[0.05] transition duration-300 hover:text-black/70 hover:ring-black/20 focus:outline-none focus-visible:ring-[#FF2D20] lg:pb-10 dark:bg-zinc-900 dark:ring-zinc-800 dark:hover:text-white/70 dark:hover:ring-zinc-700 dark:focus-visible:ring-[#FF2D20]"
-                                >
-                                    <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-[#FF2D20]/10 sm:size-16">
-                                        <svg
-                                            className="size-5 sm:size-6"
-                                            xmlns="http://www.w3.org/2000/svg"
-                                            fill="none"
-                                            viewBox="0 0 24 24"
-                                        >
-                                            <g fill="#FF2D20">
-                                                <path d="M24 8.25a.5.5 0 0 0-.5-.5H.5a.5.5 0 0 0-.5.5v12a2.5 2.5 0 0 0 2.5 2.5h19a2.5 2.5 0 0 0 2.5-2.5v-12Zm-7.765 5.868a1.221 1.221 0 0 1 0 2.264l-6.626 2.776A1.153 1.153 0 0 1 8 18.123v-5.746a1.151 1.151 0 0 1 1.609-1.035l6.626 2.776ZM19.564 1.677a.25.25 0 0 0-.177-.427H15.6a.106.106 0 0 0-.072.03l-4.54 4.543a.25.25 0 0 0 .177.427h3.783c.027 0 .054-.01.073-.03l4.543-4.543ZM22.071 1.318a.047.047 0 0 0-.045.013l-4.492 4.492a.249.249 0 0 0 .038.385.25.25 0 0 0 .14.042h5.784a.5.5 0 0 0 .5-.5v-2a2.5 2.5 0 0 0-1.925-2.432ZM13.014 1.677a.25.25 0 0 0-.178-.427H9.101a.106.106 0 0 0-.073.03l-4.54 4.543a.25.25 0 0 0 .177.427H8.4a.106.106 0 0 0 .073-.03l4.54-4.543ZM6.513 1.677a.25.25 0 0 0-.177-.427H2.5A2.5 2.5 0 0 0 0 3.75v2a.5.5 0 0 0 .5.5h1.4a.106.106 0 0 0 .073-.03l4.54-4.543Z" />
-                                            </g>
-                                        </svg>
-                                    </div>
-
-                                    <div className="pt-3 sm:pt-5">
-                                        <h2 className="text-xl font-semibold text-black dark:text-white">
-                                            Laracasts
-                                        </h2>
-
-                                        <p className="mt-4 text-sm/relaxed">
-                                            Laracasts offers thousands of video
-                                            tutorials on Laravel, PHP, and
-                                            JavaScript development. Check them
-                                            out, see for yourself, and massively
-                                            level up your development skills in
-                                            the process.
+                                        <h3 className="mt-4 font-display text-base font-bold text-zinc-900">
+                                            {feature.title}
+                                        </h3>
+                                        <p className="mt-2 text-sm leading-relaxed text-zinc-600">
+                                            {feature.description}
                                         </p>
-                                    </div>
+                                    </article>
+                                ))}
+                            </div>
+                        </div>
+                    </section>
 
-                                    <svg
-                                        className="size-6 shrink-0 self-center stroke-[#FF2D20]"
-                                        xmlns="http://www.w3.org/2000/svg"
-                                        fill="none"
-                                        viewBox="0 0 24 24"
-                                        strokeWidth="1.5"
-                                    >
-                                        <path
-                                            strokeLinecap="round"
-                                            strokeLinejoin="round"
-                                            d="M4.5 12h15m0 0l-6.75-6.75M19.5 12l-6.75 6.75"
-                                        />
-                                    </svg>
-                                </a>
+                    {/* Website Embed Showcase */}
+                    <section id="embed" className="scroll-mt-20 py-20 sm:py-24">
+                        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                            <div className="grid items-center gap-10 rounded-3xl border border-zinc-200/90 bg-white p-6 shadow-sm sm:p-10 lg:grid-cols-12">
+                                <div className="lg:col-span-5">
+                                    <span className="inline-flex items-center rounded-full bg-orange-100 px-3 py-1 text-xs font-semibold text-orange-900">
+                                        Website Integration
+                                    </span>
 
-                                <a
-                                    href="https://laravel-news.com"
-                                    className="flex items-start gap-4 rounded-lg bg-white p-6 shadow-[0px_14px_34px_0px_rgba(0,0,0,0.08)] ring-1 ring-white/[0.05] transition duration-300 hover:text-black/70 hover:ring-black/20 focus:outline-none focus-visible:ring-[#FF2D20] lg:pb-10 dark:bg-zinc-900 dark:ring-zinc-800 dark:hover:text-white/70 dark:hover:ring-zinc-700 dark:focus-visible:ring-[#FF2D20]"
-                                >
-                                    <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-[#FF2D20]/10 sm:size-16">
-                                        <svg
-                                            className="size-5 sm:size-6"
-                                            xmlns="http://www.w3.org/2000/svg"
-                                            fill="none"
-                                            viewBox="0 0 24 24"
-                                        >
-                                            <g fill="#FF2D20">
-                                                <path d="M8.75 4.5H5.5c-.69 0-1.25.56-1.25 1.25v4.75c0 .69.56 1.25 1.25 1.25h3.25c.69 0 1.25-.56 1.25-1.25V5.75c0-.69-.56-1.25-1.25-1.25Z" />
-                                                <path d="M24 10a3 3 0 0 0-3-3h-2V2.5a2 2 0 0 0-2-2H2a2 2 0 0 0-2 2V20a3.5 3.5 0 0 0 3.5 3.5h17A3.5 3.5 0 0 0 24 20V10ZM3.5 21.5A1.5 1.5 0 0 1 2 20V3a.5.5 0 0 1 .5-.5h14a.5.5 0 0 1 .5.5v17c0 .295.037.588.11.874a.5.5 0 0 1-.484.625L3.5 21.5ZM22 20a1.5 1.5 0 1 1-3 0V9.5a.5.5 0 0 1 .5-.5H21a1 1 0 0 1 1 1v10Z" />
-                                                <path d="M12.751 6.047h2a.75.75 0 0 1 .75.75v.5a.75.75 0 0 1-.75.75h-2A.75.75 0 0 1 12 7.3v-.5a.75.75 0 0 1 .751-.753ZM12.751 10.047h2a.75.75 0 0 1 .75.75v.5a.75.75 0 0 1-.75.75h-2A.75.75 0 0 1 12 11.3v-.5a.75.75 0 0 1 .751-.753ZM4.751 14.047h10a.75.75 0 0 1 .75.75v.5a.75.75 0 0 1-.75.75h-10A.75.75 0 0 1 4 15.3v-.5a.75.75 0 0 1 .751-.753ZM4.75 18.047h7.5a.75.75 0 0 1 .75.75v.5a.75.75 0 0 1-.75.75h-7.5A.75.75 0 0 1 4 19.3v-.5a.75.75 0 0 1 .75-.753Z" />
-                                            </g>
-                                        </svg>
-                                    </div>
+                                    <h2 className="mt-4 font-display text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl">
+                                        Embed on any site with one copy-paste
+                                        snippet
+                                    </h2>
 
-                                    <div className="pt-3 sm:pt-5">
-                                        <h2 className="text-xl font-semibold text-black dark:text-white">
-                                            Laravel News
-                                        </h2>
+                                    <p className="mt-3 text-sm leading-relaxed text-zinc-600 sm:text-base">
+                                        Choose a floating bottom-right corner
+                                        launcher or an inline{' '}
+                                        <code className="rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-xs text-zinc-800">
+                                            &lt;iframe&gt;
+                                        </code>{' '}
+                                        frame. Your published chatbot renders in
+                                        a standalone bundle with zero cookie
+                                        conflicts.
+                                    </p>
 
-                                        <p className="mt-4 text-sm/relaxed">
-                                            Laravel News is a community driven
-                                            portal and newsletter aggregating
-                                            all of the latest and most important
-                                            news in the Laravel ecosystem,
-                                            including new package releases and
-                                            tutorials.
-                                        </p>
-                                    </div>
+                                    <ul className="mt-6 space-y-3 text-sm text-zinc-700">
+                                        {EMBED_HIGHLIGHTS.map((highlight) => (
+                                            <li
+                                                key={highlight}
+                                                className="flex items-center gap-2.5"
+                                            >
+                                                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-[#326D4C]">
+                                                    <svg
+                                                        className="h-3.5 w-3.5"
+                                                        fill="none"
+                                                        viewBox="0 0 24 24"
+                                                        strokeWidth="2.25"
+                                                        stroke="currentColor"
+                                                        aria-hidden="true"
+                                                    >
+                                                        <path
+                                                            strokeLinecap="round"
+                                                            strokeLinejoin="round"
+                                                            d="M4.5 12.75l6 6 9-13.5"
+                                                        />
+                                                    </svg>
+                                                </span>
+                                                <span>{highlight}</span>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
 
-                                    <svg
-                                        className="size-6 shrink-0 self-center stroke-[#FF2D20]"
-                                        xmlns="http://www.w3.org/2000/svg"
-                                        fill="none"
-                                        viewBox="0 0 24 24"
-                                        strokeWidth="1.5"
-                                    >
-                                        <path
-                                            strokeLinecap="round"
-                                            strokeLinejoin="round"
-                                            d="M4.5 12h15m0 0l-6.75-6.75M19.5 12l-6.75 6.75"
-                                        />
-                                    </svg>
-                                </a>
+                                <div className="lg:col-span-7">
+                                    <div className="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950 shadow-xl">
+                                        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 bg-zinc-900/90 px-4 py-3">
+                                            <div
+                                                role="tablist"
+                                                aria-label="Example embed method"
+                                                className="inline-flex rounded-lg bg-zinc-800 p-1 text-xs"
+                                            >
+                                                <button
+                                                    type="button"
+                                                    role="tab"
+                                                    aria-selected={
+                                                        embedTab === 'floating'
+                                                    }
+                                                    onClick={() =>
+                                                        setEmbedTab('floating')
+                                                    }
+                                                    className={`rounded-md px-3 py-1 font-semibold transition-colors ${
+                                                        embedTab === 'floating'
+                                                            ? 'bg-studio-lilac text-zinc-950'
+                                                            : 'text-zinc-300 hover:text-white'
+                                                    }`}
+                                                >
+                                                    Floating Launcher
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    role="tab"
+                                                    aria-selected={
+                                                        embedTab === 'iframe'
+                                                    }
+                                                    onClick={() =>
+                                                        setEmbedTab('iframe')
+                                                    }
+                                                    className={`rounded-md px-3 py-1 font-semibold transition-colors ${
+                                                        embedTab === 'iframe'
+                                                            ? 'bg-studio-lilac text-zinc-950'
+                                                            : 'text-zinc-300 hover:text-white'
+                                                    }`}
+                                                >
+                                                    Inline Iframe
+                                                </button>
+                                            </div>
 
-                                <div className="flex items-start gap-4 rounded-lg bg-white p-6 shadow-[0px_14px_34px_0px_rgba(0,0,0,0.08)] ring-1 ring-white/[0.05] lg:pb-10 dark:bg-zinc-900 dark:ring-zinc-800">
-                                    <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-[#FF2D20]/10 sm:size-16">
-                                        <svg
-                                            className="size-5 sm:size-6"
-                                            xmlns="http://www.w3.org/2000/svg"
-                                            fill="none"
-                                            viewBox="0 0 24 24"
-                                        >
-                                            <g fill="#FF2D20">
-                                                <path d="M16.597 12.635a.247.247 0 0 0-.08-.237 2.234 2.234 0 0 1-.769-1.68c.001-.195.03-.39.084-.578a.25.25 0 0 0-.09-.267 8.8 8.8 0 0 0-4.826-1.66.25.25 0 0 0-.268.181 2.5 2.5 0 0 1-2.4 1.824.045.045 0 0 0-.045.037 12.255 12.255 0 0 0-.093 3.86.251.251 0 0 0 .208.214c2.22.366 4.367 1.08 6.362 2.118a.252.252 0 0 0 .32-.079 10.09 10.09 0 0 0 1.597-3.733ZM13.616 17.968a.25.25 0 0 0-.063-.407A19.697 19.697 0 0 0 8.91 15.98a.25.25 0 0 0-.287.325c.151.455.334.898.548 1.328.437.827.981 1.594 1.619 2.28a.249.249 0 0 0 .32.044 29.13 29.13 0 0 0 2.506-1.99ZM6.303 14.105a.25.25 0 0 0 .265-.274 13.048 13.048 0 0 1 .205-4.045.062.062 0 0 0-.022-.07 2.5 2.5 0 0 1-.777-.982.25.25 0 0 0-.271-.149 11 11 0 0 0-5.6 2.815.255.255 0 0 0-.075.163c-.008.135-.02.27-.02.406.002.8.084 1.598.246 2.381a.25.25 0 0 0 .303.193 19.924 19.924 0 0 1 5.746-.438ZM9.228 20.914a.25.25 0 0 0 .1-.393 11.53 11.53 0 0 1-1.5-2.22 12.238 12.238 0 0 1-.91-2.465.248.248 0 0 0-.22-.187 18.876 18.876 0 0 0-5.69.33.249.249 0 0 0-.179.336c.838 2.142 2.272 4 4.132 5.353a.254.254 0 0 0 .15.048c1.41-.01 2.807-.282 4.117-.802ZM18.93 12.957l-.005-.008a.25.25 0 0 0-.268-.082 2.21 2.21 0 0 1-.41.081.25.25 0 0 0-.217.2c-.582 2.66-2.127 5.35-5.75 7.843a.248.248 0 0 0-.09.299.25.25 0 0 0 .065.091 28.703 28.703 0 0 0 2.662 2.12.246.246 0 0 0 .209.037c2.579-.701 4.85-2.242 6.456-4.378a.25.25 0 0 0 .048-.189 13.51 13.51 0 0 0-2.7-6.014ZM5.702 7.058a.254.254 0 0 0 .2-.165A2.488 2.488 0 0 1 7.98 5.245a.093.093 0 0 0 .078-.062 19.734 19.734 0 0 1 3.055-4.74.25.25 0 0 0-.21-.41 12.009 12.009 0 0 0-10.4 8.558.25.25 0 0 0 .373.281 12.912 12.912 0 0 1 4.826-1.814ZM10.773 22.052a.25.25 0 0 0-.28-.046c-.758.356-1.55.635-2.365.833a.25.25 0 0 0-.022.48c1.252.43 2.568.65 3.893.65.1 0 .2 0 .3-.008a.25.25 0 0 0 .147-.444c-.526-.424-1.1-.917-1.673-1.465ZM18.744 8.436a.249.249 0 0 0 .15.228 2.246 2.246 0 0 1 1.352 2.054c0 .337-.08.67-.23.972a.25.25 0 0 0 .042.28l.007.009a15.016 15.016 0 0 1 2.52 4.6.25.25 0 0 0 .37.132.25.25 0 0 0 .096-.114c.623-1.464.944-3.039.945-4.63a12.005 12.005 0 0 0-5.78-10.258.25.25 0 0 0-.373.274c.547 2.109.85 4.274.901 6.453ZM9.61 5.38a.25.25 0 0 0 .08.31c.34.24.616.561.8.935a.25.25 0 0 0 .3.127.631.631 0 0 1 .206-.034c2.054.078 4.036.772 5.69 1.991a.251.251 0 0 0 .267.024c.046-.024.093-.047.141-.067a.25.25 0 0 0 .151-.23A29.98 29.98 0 0 0 15.957.764a.25.25 0 0 0-.16-.164 11.924 11.924 0 0 0-2.21-.518.252.252 0 0 0-.215.076A22.456 22.456 0 0 0 9.61 5.38Z" />
-                                            </g>
-                                        </svg>
-                                    </div>
+                                            <button
+                                                type="button"
+                                                onClick={handleCopySnippet}
+                                                className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-1.5 text-xs font-medium text-zinc-100 transition-colors hover:bg-zinc-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
+                                            >
+                                                <span>
+                                                    {copiedSnippet
+                                                        ? 'Copied!'
+                                                        : 'Copy Example'}
+                                                </span>
+                                            </button>
+                                        </div>
 
-                                    <div className="pt-3 sm:pt-5">
-                                        <h2 className="text-xl font-semibold text-black dark:text-white">
-                                            Vibrant Ecosystem
-                                        </h2>
-
-                                        <p className="mt-4 text-sm/relaxed">
-                                            Laravel's robust library of
-                                            first-party tools and libraries,
-                                            such as{' '}
-                                            <a
-                                                href="https://forge.laravel.com"
-                                                className="rounded-sm underline hover:text-black focus:outline-none focus-visible:ring-1 focus-visible:ring-[#FF2D20] dark:hover:text-white dark:focus-visible:ring-[#FF2D20]"
-                                            >
-                                                Forge
-                                            </a>
-                                            ,{' '}
-                                            <a
-                                                href="https://vapor.laravel.com"
-                                                className="rounded-sm underline hover:text-black focus:outline-none focus-visible:ring-1 focus-visible:ring-[#FF2D20] dark:hover:text-white"
-                                            >
-                                                Vapor
-                                            </a>
-                                            ,{' '}
-                                            <a
-                                                href="https://nova.laravel.com"
-                                                className="rounded-sm underline hover:text-black focus:outline-none focus-visible:ring-1 focus-visible:ring-[#FF2D20] dark:hover:text-white"
-                                            >
-                                                Nova
-                                            </a>
-                                            ,{' '}
-                                            <a
-                                                href="https://envoyer.io"
-                                                className="rounded-sm underline hover:text-black focus:outline-none focus-visible:ring-1 focus-visible:ring-[#FF2D20] dark:hover:text-white"
-                                            >
-                                                Envoyer
-                                            </a>
-                                            , and{' '}
-                                            <a
-                                                href="https://herd.laravel.com"
-                                                className="rounded-sm underline hover:text-black focus:outline-none focus-visible:ring-1 focus-visible:ring-[#FF2D20] dark:hover:text-white"
-                                            >
-                                                Herd
-                                            </a>{' '}
-                                            help you take your projects to the
-                                            next level. Pair them with powerful
-                                            open source libraries like{' '}
-                                            <a
-                                                href="https://laravel.com/docs/billing"
-                                                className="rounded-sm underline hover:text-black focus:outline-none focus-visible:ring-1 focus-visible:ring-[#FF2D20] dark:hover:text-white"
-                                            >
-                                                Cashier
-                                            </a>
-                                            ,{' '}
-                                            <a
-                                                href="https://laravel.com/docs/dusk"
-                                                className="rounded-sm underline hover:text-black focus:outline-none focus-visible:ring-1 focus-visible:ring-[#FF2D20] dark:hover:text-white"
-                                            >
-                                                Dusk
-                                            </a>
-                                            ,{' '}
-                                            <a
-                                                href="https://laravel.com/docs/broadcasting"
-                                                className="rounded-sm underline hover:text-black focus:outline-none focus-visible:ring-1 focus-visible:ring-[#FF2D20] dark:hover:text-white"
-                                            >
-                                                Echo
-                                            </a>
-                                            ,{' '}
-                                            <a
-                                                href="https://laravel.com/docs/horizon"
-                                                className="rounded-sm underline hover:text-black focus:outline-none focus-visible:ring-1 focus-visible:ring-[#FF2D20] dark:hover:text-white"
-                                            >
-                                                Horizon
-                                            </a>
-                                            ,{' '}
-                                            <a
-                                                href="https://laravel.com/docs/sanctum"
-                                                className="rounded-sm underline hover:text-black focus:outline-none focus-visible:ring-1 focus-visible:ring-[#FF2D20] dark:hover:text-white"
-                                            >
-                                                Sanctum
-                                            </a>
-                                            ,{' '}
-                                            <a
-                                                href="https://laravel.com/docs/telescope"
-                                                className="rounded-sm underline hover:text-black focus:outline-none focus-visible:ring-1 focus-visible:ring-[#FF2D20] dark:hover:text-white"
-                                            >
-                                                Telescope
-                                            </a>
-                                            , and more.
-                                        </p>
+                                        <pre className="max-h-72 overflow-auto p-5 font-mono text-xs leading-relaxed text-violet-100">
+                                            <code>{activeSnippet}</code>
+                                        </pre>
                                     </div>
                                 </div>
                             </div>
-                        </main>
+                        </div>
+                    </section>
 
-                        <footer className="py-16 text-center text-sm text-black dark:text-white/70">
-                            Laravel v{laravelVersion} (PHP v{phpVersion})
-                        </footer>
+                    {/* Bottom Conversion CTA */}
+                    <section className="pb-20 pt-4 sm:pb-24">
+                        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+                            <div className="relative overflow-hidden rounded-3xl border border-zinc-200/90 bg-white px-6 py-12 text-center shadow-sm sm:px-12 sm:py-14">
+                                <div
+                                    aria-hidden="true"
+                                    className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-violet-200/40 blur-3xl"
+                                />
+                                <div
+                                    aria-hidden="true"
+                                    className="pointer-events-none absolute -bottom-12 -left-12 h-48 w-48 rounded-full bg-emerald-200/40 blur-3xl"
+                                />
+
+                                <div className="relative">
+                                    <h2 className="font-display text-3xl font-extrabold tracking-tight text-zinc-950 sm:text-4xl">
+                                        Ready to launch your studio bot?
+                                    </h2>
+                                    <p className="mx-auto mt-3 max-w-lg text-sm text-zinc-600 sm:text-base">
+                                        Create your first company workspace,
+                                        design an active FAQ flow, and publish
+                                        to your site today.
+                                    </p>
+
+                                    <div className="mt-7 flex flex-wrap items-center justify-center gap-3.5">
+                                        {user ? (
+                                            <Link
+                                                href={route('companies.index')}
+                                                className="inline-flex items-center justify-center gap-2 rounded-xl bg-studio-lilac px-6 py-3 text-sm font-semibold text-zinc-950 shadow-sm transition-colors hover:bg-studio-lilac-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-600 focus-visible:ring-offset-2"
+                                            >
+                                                <span>Go to Companies</span>
+                                                <ChevronRightIcon />
+                                            </Link>
+                                        ) : (
+                                            <>
+                                                {canRegister && (
+                                                    <Link
+                                                        href={route('register')}
+                                                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-studio-lilac px-6 py-3 text-sm font-semibold text-zinc-950 shadow-sm transition-colors hover:bg-studio-lilac-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-600 focus-visible:ring-offset-2"
+                                                    >
+                                                        <span>
+                                                            Start Building
+                                                        </span>
+                                                        <ChevronRightIcon />
+                                                    </Link>
+                                                )}
+                                                {canLogin && (
+                                                    <Link
+                                                        href={route('login')}
+                                                        className="inline-flex items-center justify-center rounded-xl border border-zinc-900/85 bg-white px-6 py-3 text-sm font-semibold text-zinc-900 shadow-sm transition-colors hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2"
+                                                    >
+                                                        Sign In
+                                                    </Link>
+                                                )}
+                                            </>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </main>
+
+                {/* Minimal Footer */}
+                <footer className="border-t border-zinc-200/80 bg-white">
+                    <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-8 text-xs text-zinc-500 sm:flex-row sm:px-6 lg:px-8">
+                        <p className="font-medium text-zinc-700">
+                            DDBots Studio — Guided FAQ Chatbot &amp; Widget
+                            Platform
+                        </p>
+                        <div className="flex flex-wrap items-center gap-5">
+                            <a
+                                href="#features"
+                                className="transition-colors hover:text-zinc-900"
+                            >
+                                Features
+                            </a>
+                            <a
+                                href="#workflow"
+                                className="transition-colors hover:text-zinc-900"
+                            >
+                                Workflow
+                            </a>
+                            <a
+                                href="#demo"
+                                className="transition-colors hover:text-zinc-900"
+                            >
+                                Live Demo
+                            </a>
+                            <a
+                                href="#embed"
+                                className="transition-colors hover:text-zinc-900"
+                            >
+                                Embed
+                            </a>
+                        </div>
                     </div>
-                </div>
+                </footer>
             </div>
         </>
     );
