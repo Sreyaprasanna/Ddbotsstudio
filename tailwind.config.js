@@ -14,6 +14,23 @@ export default {
         extend: {
             fontFamily: {
                 sans: ['Figtree', ...defaultTheme.fontFamily.sans],
+                display: [
+                    '"Plus Jakarta Sans"',
+                    'Figtree',
+                    ...defaultTheme.fontFamily.sans,
+                ],
+            },
+            colors: {
+                studio: {
+                    canvas: '#F9F8FA',
+                    surface: '#FFFFFF',
+                    lilac: '#C38BFA',
+                    'lilac-hover': '#B474F7',
+                    forest: '#3A7D58',
+                    'forest-hover': '#2F6849',
+                    coral: '#FB854B',
+                    'coral-hover': '#F07234',
+                },
             },
         },
     },

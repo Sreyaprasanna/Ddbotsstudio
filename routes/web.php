@@ -104,3 +104,4 @@ Route::get(
     ->whereUuid('publicId')
     ->middleware('throttle:public-chatbot')
     ->name('public.chatbot.embed');
+    
